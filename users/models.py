@@ -11,6 +11,8 @@ class User(AbstractUser):
     
     class Meta:
         db_table = 'users'
+        verbose_name = 'Utilisateur'
+        verbose_name_plural = 'Utilisateurs'
     
     def __str__(self):
         return self.username
@@ -28,12 +30,15 @@ class InternalUser(models.Model):
         ('manager', 'Gestionnaire'),
         ('support', 'Support Client'),
     ]
-    role = models.CharField(ROLE_CHOICES)
+    role = models.CharField(max_length=50, choices=ROLE_CHOICES, verbose_name='Rôle')
     can_login = models.BooleanField(default=False)
     speciality = models.CharField(max_length=100, blank=True, null=True)
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='internal_user')
     
-    
+    class Meta:
+        verbose_name = 'Utilisateur interne'
+        verbose_name_plural = 'Utilisateurs internes'
+
     def __str__(self):
         return f"InternalUser: {self.user.username}"
 
@@ -51,6 +56,10 @@ class Client(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
-    
+    class Meta:
+        verbose_name = 'Client'
+        verbose_name_plural = 'Clients'
+        ordering = ['-created_at']
+
     def __str__(self):
         return f"Client: {self.user.username}"

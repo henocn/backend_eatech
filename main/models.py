@@ -17,6 +17,9 @@ class Studio(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
+    class Meta:
+        verbose_name = 'Studio'
+        verbose_name_plural = 'Studios'
 
     def __str__(self):
         return self.name
@@ -35,7 +38,10 @@ class Furniture(models.Model):
     description = models.TextField(blank=True, null=True)
     quantity = models.PositiveIntegerField(default=1)
     
-    
+    class Meta:
+        verbose_name = 'Meuble'
+        verbose_name_plural = 'Meubles'
+
     def __str__(self):
         return self.name
 
@@ -52,8 +58,11 @@ class Equipment(models.Model):
     image = models.ImageField(upload_to='equipment/', blank=True, null=True)
     description = models.TextField(blank=True, null=True)
     quantity = models.PositiveIntegerField(default=1)
-
     
+    class Meta:
+        verbose_name = 'Équipement'
+        verbose_name_plural = 'Équipements'
+
     def __str__(self):
         return self.name
 
@@ -73,7 +82,10 @@ class Media(models.Model):
     ])
     created_at = models.DateTimeField(auto_now_add=True)
     
-    
+    class Meta:
+        verbose_name = 'Média'
+        verbose_name_plural = 'Médias'
+
     def __str__(self):
         return f"Media: {self.file}"
 
@@ -99,6 +111,10 @@ class PhotographySet(models.Model):
     pub_medias = models.ManyToManyField(Media, related_name='photography_sets', blank=True)
     
     
+    class Meta:
+        verbose_name = 'Set photographique'
+        verbose_name_plural = 'Sets photographiques'
+
     def __str__(self):
         return self.name
 
@@ -127,7 +143,9 @@ class DefaultWeeklyAvailability(models.Model):
     
     class Meta:
         unique_together = ('studio', 'day')
-    
+        verbose_name = 'Disponibilité hebdomadaire'
+        verbose_name_plural = 'Disponibilités hebdomadaires'
+
     def __str__(self):
         return f"{self.studio.name} - {self.get_day_display()}"
 
@@ -146,7 +164,10 @@ class SpecialAvailability(models.Model):
     available = models.BooleanField(default=True)
     reason = models.CharField(max_length=255, blank=True, null=True)
     
-    
+    class Meta:
+        verbose_name = 'Disponibilité spéciale'
+        verbose_name_plural = 'Disponibilités spéciales'
+
     def __str__(self):
         return f"{self.studio.name} - {self.date}"
 
@@ -162,9 +183,12 @@ class Period(models.Model):
     start_time = models.TimeField()
     end_time = models.TimeField()
     
-    
+    class Meta:
+        verbose_name = 'Période'
+        verbose_name_plural = 'Périodes'
+
     def __str__(self):
-        return f"{self.day} ({self.start} - {self.end})"
+        return f"{self.day} ({self.start_time} - {self.end_time})"
 
 
 
@@ -190,6 +214,10 @@ class PhotographySession(models.Model):
     medias = models.ManyToManyField(Media, related_name='sessions', blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='pending')
     
+    class Meta:
+        verbose_name = 'Session photographique'
+        verbose_name_plural = 'Sessions photographiques'
+
     def __str__(self):
         return f"Session: {self.client.user.username} - {self.photography_set.name}"
 
@@ -221,5 +249,9 @@ class Payment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     
+    class Meta:
+        verbose_name = 'Paiement'
+        verbose_name_plural = 'Paiements'
+
     def __str__(self):
         return f"Payment #{self.id} - {self.amount}€"

@@ -208,7 +208,6 @@ class PhotographySession(models.Model):
     client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='photography_sessions')
     photography_set = models.ForeignKey(PhotographySet, on_delete=models.CASCADE, related_name='sessions')
     periods = models.ManyToManyField(Period, related_name='sessions')
-    payment = models.OneToOneField('Payment', on_delete=models.SET_NULL, null=True, blank=True, related_name='session')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     medias = models.ManyToManyField(Media, related_name='sessions', blank=True)
@@ -240,7 +239,7 @@ class Payment(models.Model):
         ('failed', 'Échoué'),
     ]
     
-    session = models.OneToOneField(PhotographySession, on_delete=models.CASCADE, related_name='payment_ref')
+    photography_session = models.ForeignKey(PhotographySession, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     payment_date = models.DateField(blank=True, null=True)
     payment_method = models.CharField(max_length=50, choices=PAYMENT_METHOD_CHOICES)
@@ -254,4 +253,4 @@ class Payment(models.Model):
         verbose_name_plural = 'Paiements'
 
     def __str__(self):
-        return f"Payment #{self.id} - {self.amount}€"
+        return f"Payment #{self.id} - {self.amount}€ ({self.status})"

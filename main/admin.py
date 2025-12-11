@@ -63,7 +63,7 @@ class PhotographySessionAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'session', 'amount', 'status', 'payment_method', 'payment_date')
+    list_display = ('id', 'photography_session', 'amount', 'status', 'payment_method', 'payment_date')
     list_filter = ('status', 'payment_method')
 from django.contrib import admin
 

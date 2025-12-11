@@ -36,7 +36,3 @@ class InternalUserAdmin(admin.ModelAdmin):
     list_display = ('user', 'role', 'can_login', 'speciality')
     search_fields = ('user__username', 'role', 'speciality')
 
-
-if HAS_TOKEN and Token is not None:
-    admin.site.register(Token)
-

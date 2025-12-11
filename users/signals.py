@@ -2,11 +2,6 @@ from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-try:
-    from rest_framework.authtoken.models import Token
-except Exception:
-    Token = None
-
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_auth_token(sender, instance=None, created=False, **kwargs):
@@ -17,6 +12,12 @@ def create_auth_token(sender, instance=None, created=False, **kwargs):
     """
     if not created:
         return
-    if Token is None:
-        return
-    Token.objects.get_or_create(user=instance)
+    
+    try:
+        from rest_framework.authtoken.models import Token
+        # Only create token if Token is a concrete model (not abstract)
+        if not Token._meta.abstract:
+            Token.objects.get_or_create(user=instance)
+    except Exception:
+        # Silently fail if authtoken is not available or Token is abstract
+        pass

@@ -10,7 +10,6 @@ User = get_user_model()
 #            Models pour la gestion du studio photographique           #
 #----------------------------------------------------------------------#
 class Studio(models.Model):
-    """Modèle du studio photographique"""
     name = models.CharField(max_length=255)
     location = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
@@ -91,7 +90,6 @@ class PhotographySet(models.Model):
     full_description = models.TextField(blank=True, null=True)
     max_persons = models.PositiveIntegerField(default=1)
     hour_price = models.DecimalField(max_digits=10, decimal_places=2)
-    backdrop_image = models.ImageField(upload_to='photography_sets/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -161,8 +159,8 @@ class SpecialAvailability(models.Model):
 #----------------------------------------------------------------------#
 class Period(models.Model):
     day = models.DateField()
-    start = models.TimeField()
-    end = models.TimeField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
     
     
     def __str__(self):

@@ -32,7 +32,6 @@ class Studio(models.Model):
 #         Model pour les meubles dans un décor photographique          #
 #----------------------------------------------------------------------#
 class Furniture(models.Model):
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='furnitures')
     name = models.CharField(max_length=255)
     image = models.ImageField(upload_to='furniture/', blank=True, null=True)
     description = models.TextField(blank=True, null=True)
@@ -53,7 +52,6 @@ class Furniture(models.Model):
 #                   Modèle d'équipement du studio                      #
 #----------------------------------------------------------------------#
 class Equipment(models.Model):
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='equipments')
     name = models.CharField(max_length=255)
     image = models.ImageField(upload_to='equipment/', blank=True, null=True)
     description = models.TextField(blank=True, null=True)

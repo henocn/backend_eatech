@@ -15,13 +15,13 @@ class StudioAdmin(admin.ModelAdmin):
 
 @admin.register(Furniture)
 class FurnitureAdmin(admin.ModelAdmin):
-    list_display = ('name', 'studio', 'quantity')
+    list_display = ('name', 'quantity')
     search_fields = ('name', 'studio__name')
 
 
 @admin.register(Equipment)
 class EquipmentAdmin(admin.ModelAdmin):
-    list_display = ('name', 'studio', 'quantity')
+    list_display = ('name', 'quantity')
     search_fields = ('name', 'studio__name')
 
 

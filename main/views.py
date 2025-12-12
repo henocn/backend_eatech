@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
 from main.models import Studio, PhotographySet
-from main.serializers import StudioSerializer, PhotographySetSerializer
+from main.serializers import StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust
 
 
 
@@ -28,7 +28,7 @@ class StudioViewSet(viewsets.ModelViewSet):
     def decos(self, request, pk=None):
         studio = self.get_object()
         decos = PhotographySet.objects.filter(studio=studio)
-        serializer = PhotographySetSerializer(decos, many=True, context=self.get_serializer_context())
+        serializer = PhotographySetSerializerCust(decos, many=True, context=self.get_serializer_context())
         return Response(serializer.data)
     
 

@@ -69,6 +69,12 @@ class FurnitureSetSerializer(serializers.ModelSerializer):
 #        Serializers pour la gestion des décors photographiques        #
 #----------------------------------------------------------------------#
 class PhotographySetSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PhotographySet
+        fields = '__all__'
+
+
+class PhotographySetSerializerCust(serializers.ModelSerializer):
     furnitures = FurnitureSetSerializer(many=True, read_only=True)
     equipments = EquipmentSerializer(many=True, read_only=True)
     pub_medias = MediaSerializer(many=True, read_only=True)

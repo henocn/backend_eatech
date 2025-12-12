@@ -20,7 +20,7 @@ class StudioViewSet(viewsets.ModelViewSet):
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        serializer = StudioSerializer(instance)
+        serializer = self.get_serializer(instance)
         return Response(serializer.data)
     
 
@@ -28,5 +28,5 @@ class StudioViewSet(viewsets.ModelViewSet):
     def decos(self, request, pk=None):
         studio = self.get_object()
         decos = PhotographySet.objects.filter(studio=studio)
-        serializer = PhotographySetSerializer(decos, many=True)
+        serializer = PhotographySetSerializer(decos, many=True, context=self.get_serializer_context())
         return Response(serializer.data)

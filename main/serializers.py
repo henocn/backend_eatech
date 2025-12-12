@@ -5,9 +5,37 @@ from main.models import DefaultWeeklyAvailability, Equipment, Furniture, Media, 
 
 
 #----------------------------------------------------------------------#
+#        Serializers pour la gestion du media photographique           #
+#----------------------------------------------------------------------#
+class MediaSerializer(serializers.ModelSerializer):
+    file = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Media
+        fields = ['id', 'file', 'file_type']
+
+    def get_file(self, obj):
+        if not obj.file:
+            return None
+        request = self.context.get('request') if hasattr(self, 'context') else None
+        try:
+            url = obj.file.url
+        except Exception:
+            return None
+        if request is not None:
+            return request.build_absolute_uri(url)
+        return url
+
+
+
+
+
+#----------------------------------------------------------------------#
 #        Serializers pour la gestion du studio photographique          #
 #----------------------------------------------------------------------#
 class StudioSerializer(serializers.ModelSerializer):
+    pub_medias = MediaSerializer(many=True, read_only=True)
+
     class Meta:
         model = Studio
         fields = '__all__'
@@ -43,7 +71,7 @@ class FurnitureSetSerializer(serializers.ModelSerializer):
 class PhotographySetSerializer(serializers.ModelSerializer):
     furnitures = FurnitureSetSerializer(many=True, read_only=True)
     equipments = EquipmentSerializer(many=True, read_only=True)
-    pub_medias = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
+    pub_medias = MediaSerializer(many=True, read_only=True)
 
     class Meta:
         model = PhotographySet

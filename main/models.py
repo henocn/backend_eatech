@@ -7,13 +7,36 @@ User = get_user_model()
 
 
 #----------------------------------------------------------------------#
+#                   Modèle de média (photo/vidéo)                      #
+#----------------------------------------------------------------------#
+class Media(models.Model):
+    file = models.FileField(upload_to='medias/')
+    file_type = models.CharField(max_length=50, choices=[
+        ('image', 'Image'),
+        ('video', 'Vidéo'),
+        ('other', 'Autre'),
+    ])
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = 'Média'
+        verbose_name_plural = 'Médias'
+
+    def __str__(self):
+        return f"Media: {self.file}"
+    
+
+
+
+
+#----------------------------------------------------------------------#
 #            Models pour la gestion du studio photographique           #
 #----------------------------------------------------------------------#
 class Studio(models.Model):
     name = models.CharField(max_length=255)
     location = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
-    pub_medias = models.ImageField(upload_to='studio/', blank=True, null=True)
+    pub_medias = models.ManyToManyField(Media, related_name='studio', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -32,7 +55,6 @@ class Studio(models.Model):
 #         Model pour les meubles dans un décor photographique          #
 #----------------------------------------------------------------------#
 class Furniture(models.Model):
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='furnitures')
     name = models.CharField(max_length=255)
     image = models.ImageField(upload_to='furniture/', blank=True, null=True)
     description = models.TextField(blank=True, null=True)
@@ -53,7 +75,6 @@ class Furniture(models.Model):
 #                   Modèle d'équipement du studio                      #
 #----------------------------------------------------------------------#
 class Equipment(models.Model):
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='equipments')
     name = models.CharField(max_length=255)
     image = models.ImageField(upload_to='equipment/', blank=True, null=True)
     description = models.TextField(blank=True, null=True)
@@ -65,29 +86,6 @@ class Equipment(models.Model):
 
     def __str__(self):
         return self.name
-
-
-
-
-
-#----------------------------------------------------------------------#
-#                   Modèle de média (photo/vidéo)                      #
-#----------------------------------------------------------------------#
-class Media(models.Model):
-    file = models.FileField(upload_to='medias/')
-    file_type = models.CharField(max_length=50, choices=[
-        ('image', 'Image'),
-        ('video', 'Vidéo'),
-        ('other', 'Autre'),
-    ])
-    created_at = models.DateTimeField(auto_now_add=True)
-    
-    class Meta:
-        verbose_name = 'Média'
-        verbose_name_plural = 'Médias'
-
-    def __str__(self):
-        return f"Media: {self.file}"
 
 
 

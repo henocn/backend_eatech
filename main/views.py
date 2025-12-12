@@ -30,3 +30,20 @@ class StudioViewSet(viewsets.ModelViewSet):
         decos = PhotographySet.objects.filter(studio=studio)
         serializer = PhotographySetSerializer(decos, many=True, context=self.get_serializer_context())
         return Response(serializer.data)
+    
+
+
+
+
+#----------------------------------------------------------------------#
+#         Vue pour la gestion du décos photographique                  #
+#----------------------------------------------------------------------#
+class PhotographySetViewSet(viewsets.ModelViewSet):
+    queryset = PhotographySet.objects.all()
+    serializer_class = PhotographySetSerializer
+
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)

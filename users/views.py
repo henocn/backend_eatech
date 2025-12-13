@@ -1,7 +1,8 @@
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
-
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import (
     CustomTokenObtainPairSerializer,
     ClientRegisterSerializer,
@@ -10,24 +11,21 @@ from .serializers import (
 )
 
 
-try:
-    from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-    from rest_framework_simplejwt.tokens import RefreshToken
-
-    class CustomTokenObtainPairView(TokenObtainPairView):
-        serializer_class = CustomTokenObtainPairSerializer
-
-except Exception:
-    # Fallback minimal implementations if SimpleJWT not present
-    class CustomTokenObtainPairView(APIView):
-        def post(self, request):
-            return Response({'detail': 'JWT not configured.'}, status=501)
-
-    class TokenRefreshView(APIView):
-        def post(self, request):
-            return Response({'detail': 'JWT not configured.'}, status=501)
 
 
+#----------------------------------------------------------------------#
+#        Vue personnalisée pour l'obtention des tokens JWT             #
+#----------------------------------------------------------------------#
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
+
+
+
+
+
+#----------------------------------------------------------------------#
+#      Vue pour l'enregistrement des utilisateurs clients              #
+#----------------------------------------------------------------------#
 class ClientRegisterView(APIView):
     def post(self, request):
         serializer = ClientRegisterSerializer(data=request.data)
@@ -47,6 +45,12 @@ class ClientRegisterView(APIView):
         return Response(data, status=status.HTTP_201_CREATED)
 
 
+
+
+
+#----------------------------------------------------------------------#
+#       Vue pour l'enregistrement des utilisateurs internes            #
+#----------------------------------------------------------------------#
 class InternalRegisterView(APIView):
     def post(self, request):
         serializer = InternalRegisterSerializer(data=request.data)

@@ -1,8 +1,10 @@
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
+from main.models import User
 from .serializers import (
     CustomTokenObtainPairSerializer,
     ClientRegisterSerializer,
@@ -72,10 +74,14 @@ class InternalRegisterView(APIView):
 
 
 
+
 #----------------------------------------------------------------------#
 #     Pour le READ DETAILS, UPDATE CHANGE PASSWORD ET DELETE           #
 #----------------------------------------------------------------------#
-class UserDetailView(APIView):
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+
     def get(self, request):
         user = request.user
         serializer = UserSerializer(user)

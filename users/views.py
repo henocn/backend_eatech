@@ -68,3 +68,27 @@ class InternalRegisterView(APIView):
             pass
 
         return Response(data, status=status.HTTP_201_CREATED)
+
+
+
+
+#----------------------------------------------------------------------#
+#     Pour le READ DETAILS, UPDATE CHANGE PASSWORD ET DELETE           #
+#----------------------------------------------------------------------#
+class UserDetailView(APIView):
+    def get(self, request):
+        user = request.user
+        serializer = UserSerializer(user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def put(self, request):
+        user = request.user
+        serializer = UserSerializer(user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request):
+        user = request.user
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

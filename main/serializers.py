@@ -12,7 +12,9 @@ class MediaSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = ['id', 'file', 'file_type']
+        fields = ['id', 'file', 'file_type', 'created_at']
+        read_only_fields = ['file_type', 'created_at']
+
 
     def get_file(self, obj):
         if not obj.file:

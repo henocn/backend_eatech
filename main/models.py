@@ -34,9 +34,9 @@ class Media(models.Model):
 #----------------------------------------------------------------------#
 class Studio(models.Model):
     name = models.CharField(max_length=255)
+    image = models.ImageField(upload_to='studio/', blank=True, null=True)
     location = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
-    pub_medias = models.ManyToManyField(Media, related_name='studio', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     

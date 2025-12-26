@@ -1,16 +1,27 @@
 from urllib import request
 from django.shortcuts import render
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import DefaultWeeklyAvailability, Studio, PhotographySet
-from main.serializers import DefaultWeeklyAvailabilitySerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust
+from main.models import DefaultWeeklyAvailability, Media, Studio, PhotographySet, models
+from main.serializers import DefaultWeeklyAvailabilitySerializer, MediaSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust
 
 
 
 
-
-
+#----------------------------------------------------------------------#
+#           Vue pour la gestion des médias photographiques             #
+#----------------------------------------------------------------------#
+class MediaViewSet(viewsets.ModelViewSet):
+    queryset = Media.objects.all()
+    serializer_class = MediaSerializer
+    permission_classes = [AllowAny]
+    
+    
+    
+    
+    
 #----------------------------------------------------------------------#
 #        Vue pour la gestion du studio photographique                  #
 #----------------------------------------------------------------------#

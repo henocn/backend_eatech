@@ -140,7 +140,6 @@ class DefaultWeeklyAvailability(models.Model):
     end_hour = models.TimeField()
     
     class Meta:
-        unique_together = ('studio', 'day')
         verbose_name = 'Disponibilité hebdomadaire'
         verbose_name_plural = 'Disponibilités hebdomadaires'
 

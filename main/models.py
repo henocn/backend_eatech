@@ -104,8 +104,6 @@ class PhotographySet(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='photography_sets')
-    equipments = models.ManyToManyField(Equipment, related_name='photography_sets')
-    furnitures = models.ManyToManyField(Furniture, related_name='photography_sets')
     pub_medias = models.ManyToManyField(Media, related_name='photography_sets', blank=True)
     
     
@@ -140,7 +138,6 @@ class DefaultWeeklyAvailability(models.Model):
     end_hour = models.TimeField()
     
     class Meta:
-        unique_together = ('studio', 'day')
         verbose_name = 'Disponibilité hebdomadaire'
         verbose_name_plural = 'Disponibilités hebdomadaires'
 
@@ -206,6 +203,8 @@ class PhotographySession(models.Model):
     client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='photography_sessions')
     photography_set = models.ForeignKey(PhotographySet, on_delete=models.CASCADE, related_name='sessions')
     periods = models.ManyToManyField(Period, related_name='sessions')
+    equipments = models.ManyToManyField(Equipment)
+    furnitures = models.ManyToManyField(Furniture)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     medias = models.ManyToManyField(Media, related_name='sessions', blank=True)

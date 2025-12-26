@@ -82,3 +82,16 @@ class PhotographySetSerializerCust(serializers.ModelSerializer):
     class Meta:
         model = PhotographySet
         fields = ["id", "name", "short_description", "full_description", "max_persons", "hour_price", "created_at", "updated_at",  "furnitures", "equipments", "pub_medias"]
+
+
+
+
+
+#----------------------------------------------------------------------#
+#    Serializers pour la gestion des disponibilités par défaut         #
+#----------------------------------------------------------------------#
+class DefaultWeeklyAvailabilitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DefaultWeeklyAvailability
+        fields = ["id", "studio", "day", "start_hour", "end_hour",]
+        read_only_fields = ["id", "studio"]

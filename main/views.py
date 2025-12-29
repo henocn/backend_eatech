@@ -68,7 +68,7 @@ class StudioViewSet(viewsets.ModelViewSet):
 #----------------------------------------------------------------------#
 class PhotographySetViewSet(viewsets.ModelViewSet):
     queryset = PhotographySet.objects.all()
-    serializer_class = PhotographySetSerializer
+    serializer_class = PhotographySetSerializerCust
 
 
     def retrieve(self, request, *args, **kwargs):

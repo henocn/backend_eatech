@@ -99,7 +99,7 @@ class PhotographySet(models.Model):
     short_description = models.CharField(max_length=500, blank=True, null=True)
     full_description = models.TextField(blank=True, null=True)
     max_persons = models.PositiveIntegerField(default=1)
-    hour_price = models.DecimalField(max_digits=10, decimal_places=2)
+    hour_price = models.IntegerField(max_length=10)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     

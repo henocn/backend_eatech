@@ -4,8 +4,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import DefaultWeeklyAvailability, Media, Studio, PhotographySet, models
-from main.serializers import DefaultWeeklyAvailabilitySerializer, MediaSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust
+from main.models import DefaultWeeklyAvailability, Media, PhotographySession, Studio, PhotographySet, Period
+from main.serializers import DefaultWeeklyAvailabilitySerializer, MediaSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
 
 
 
@@ -86,3 +86,25 @@ class DefaultWeeklyAvailabilityViewSet(viewsets.ModelViewSet):
     queryset = DefaultWeeklyAvailability.objects.all()
     serializer_class = DefaultWeeklyAvailabilitySerializer
 
+
+
+
+
+#----------------------------------------------------------------------#
+#     POur le crud des periods servant à reserver une session          #
+#----------------------------------------------------------------------#
+class PeriodViewSet(viewsets.ModelViewSet):
+    queryset = Period.objects.all()
+    serializer_class = PeriodSerializer
+    
+    
+    
+    
+#----------------------------------------------------------------------#
+#                    POur le crud des sessions photos                  #
+#----------------------------------------------------------------------#
+class PhotographySessionViewSet(viewsets.ModelViewSet):
+    queryset = PhotographySession.objects.all()
+    serializer_class = PhotographySessionSerializer
+
+    

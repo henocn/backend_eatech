@@ -94,3 +94,26 @@ class DefaultWeeklyAvailabilitySerializer(serializers.ModelSerializer):
         model = DefaultWeeklyAvailability
         fields = ["id", "studio", "day", "start_hour", "end_hour",]
         read_only_fields = ["id", "studio"]
+        
+        
+        
+#----------------------------------------------------------------------#
+#   Serializers pour la gestion periods servant dans la reservation    #
+#----------------------------------------------------------------------#
+class PeriodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Period
+        fields = ["id", "day", "start_time", "end_time"]
+        
+        
+        
+        
+        
+#----------------------------------------------------------------------#
+#             Serializers pour la gestion sessions photo               #
+#----------------------------------------------------------------------#
+class PhotographySessionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Period
+        fields = ["id", "client", "photography_set", "periods", "equipments", "furnitures", "created_at", "updated_at", "medias", "status"]
+        read_only_fields = ["id", "created_at", "updated_at"]

@@ -1,16 +1,27 @@
 from urllib import request
 from django.shortcuts import render
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import DefaultWeeklyAvailability, Studio, PhotographySet
-from main.serializers import DefaultWeeklyAvailabilitySerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust
+from main.models import DefaultWeeklyAvailability, Media, PhotographySession, Studio, PhotographySet, Period
+from main.serializers import DefaultWeeklyAvailabilitySerializer, MediaSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
 
 
 
 
-
-
+#----------------------------------------------------------------------#
+#           Vue pour la gestion des médias photographiques             #
+#----------------------------------------------------------------------#
+class MediaViewSet(viewsets.ModelViewSet):
+    queryset = Media.objects.all()
+    serializer_class = MediaSerializer
+    permission_classes = [AllowAny]
+    
+    
+    
+    
+    
 #----------------------------------------------------------------------#
 #        Vue pour la gestion du studio photographique                  #
 #----------------------------------------------------------------------#
@@ -57,7 +68,7 @@ class StudioViewSet(viewsets.ModelViewSet):
 #----------------------------------------------------------------------#
 class PhotographySetViewSet(viewsets.ModelViewSet):
     queryset = PhotographySet.objects.all()
-    serializer_class = PhotographySetSerializer
+    serializer_class = PhotographySetSerializerCust
 
 
     def retrieve(self, request, *args, **kwargs):
@@ -75,3 +86,25 @@ class DefaultWeeklyAvailabilityViewSet(viewsets.ModelViewSet):
     queryset = DefaultWeeklyAvailability.objects.all()
     serializer_class = DefaultWeeklyAvailabilitySerializer
 
+
+
+
+
+#----------------------------------------------------------------------#
+#     POur le crud des periods servant à reserver une session          #
+#----------------------------------------------------------------------#
+class PeriodViewSet(viewsets.ModelViewSet):
+    queryset = Period.objects.all()
+    serializer_class = PeriodSerializer
+    
+    
+    
+    
+#----------------------------------------------------------------------#
+#                    POur le crud des sessions photos                  #
+#----------------------------------------------------------------------#
+class PhotographySessionViewSet(viewsets.ModelViewSet):
+    queryset = PhotographySession.objects.all()
+    serializer_class = PhotographySessionSerializer
+
+    

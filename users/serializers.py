@@ -12,11 +12,21 @@ User = get_user_model()
 #              Serializer pour le modèle User général                  #
 #----------------------------------------------------------------------#
 class UserSerializer(serializers.ModelSerializer):
+    account_type = serializers.SerializerMethodField()
+    
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'is_active', 'is_staff')
+        fields = ('id', 'username', 'email', 'first_name', 'account_type', 'last_name', 'is_active', 'is_staff')
 
-
+    def get_account_type(self, obj):
+        try:
+            if hasattr(obj, 'client') and obj.client is not None:
+                return 'client'
+            if hasattr(obj, 'internal_user') and obj.internal_user is not None:
+                return 'internal'
+        except Exception:
+            pass
+        return 'anonymous'
 
 
 

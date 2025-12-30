@@ -8,13 +8,14 @@ from main.models import DefaultWeeklyAvailability, Equipment, Furniture, Media, 
 #        Serializers pour la gestion du media photographique           #
 #----------------------------------------------------------------------#
 class MediaSerializer(serializers.ModelSerializer):
-    file = serializers.SerializerMethodField()
+    file_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Media
-        fields = ['id', 'file', 'file_type']
+        fields = ['id', 'file', 'file_url', 'file_type', 'created_at']
+        read_only_fields = ['created_at', 'file_url']
 
-    def get_file(self, obj):
+    def get_file_url(self, obj):
         if not obj.file:
             return None
         request = self.context.get('request') if hasattr(self, 'context') else None
@@ -75,14 +76,12 @@ class PhotographySetSerializer(serializers.ModelSerializer):
 
 
 class PhotographySetSerializerCust(serializers.ModelSerializer):
-    furnitures = FurnitureSetSerializer(many=True, read_only=True)
-    equipments = EquipmentSerializer(many=True, read_only=True)
-    pub_medias = MediaSerializer(many=True, read_only=True)
+    pub_medias_details = MediaSerializer(source="pub_medias", many=True, read_only=True)
 
     class Meta:
         model = PhotographySet
-        fields = ["id", "name", "short_description", "full_description", "max_persons", "hour_price", "created_at", "updated_at",  "furnitures", "equipments", "pub_medias"]
-
+        read_only_fields = ["pub_medias_details"]
+        fields = ["id", "name", "studio", "short_description", "full_description", "max_persons", "hour_price", "created_at", "updated_at", "pub_medias", "pub_medias_details"]
 
 
 
@@ -95,3 +94,26 @@ class DefaultWeeklyAvailabilitySerializer(serializers.ModelSerializer):
         model = DefaultWeeklyAvailability
         fields = ["id", "studio", "day", "start_hour", "end_hour",]
         read_only_fields = ["id", "studio"]
+        
+        
+        
+#----------------------------------------------------------------------#
+#   Serializers pour la gestion periods servant dans la reservation    #
+#----------------------------------------------------------------------#
+class PeriodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Period
+        fields = ["id", "day", "start_time", "end_time"]
+        
+        
+        
+        
+        
+#----------------------------------------------------------------------#
+#             Serializers pour la gestion sessions photo               #
+#----------------------------------------------------------------------#
+class PhotographySessionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Period
+        fields = ["id", "client", "photography_set", "periods", "equipments", "furnitures", "created_at", "updated_at", "medias", "status"]
+        read_only_fields = ["id", "created_at", "updated_at"]

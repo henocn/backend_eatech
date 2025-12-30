@@ -34,9 +34,9 @@ class Media(models.Model):
 #----------------------------------------------------------------------#
 class Studio(models.Model):
     name = models.CharField(max_length=255)
+    image = models.ImageField(upload_to='studio/', blank=True, null=True)
     location = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
-    pub_medias = models.ManyToManyField(Media, related_name='studio', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -99,7 +99,7 @@ class PhotographySet(models.Model):
     short_description = models.CharField(max_length=500, blank=True, null=True)
     full_description = models.TextField(blank=True, null=True)
     max_persons = models.PositiveIntegerField(default=1)
-    hour_price = models.DecimalField(max_digits=10, decimal_places=2)
+    hour_price = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -203,8 +203,8 @@ class PhotographySession(models.Model):
     client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='photography_sessions')
     photography_set = models.ForeignKey(PhotographySet, on_delete=models.CASCADE, related_name='sessions')
     periods = models.ManyToManyField(Period, related_name='sessions')
-    equipments = models.ManyToManyField(Equipment)
-    furnitures = models.ManyToManyField(Furniture)
+    equipments = models.ManyToManyField(Equipment, blank=True)
+    furnitures = models.ManyToManyField(Furniture, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     medias = models.ManyToManyField(Media, related_name='sessions', blank=True)

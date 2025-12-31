@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from main.models import DefaultWeeklyAvailability, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, SpecialAvailability, Studio
+from users.serializers import UserSerializer
 
 
 
@@ -113,7 +114,9 @@ class PeriodSerializer(serializers.ModelSerializer):
 #             Serializers pour la gestion sessions photo               #
 #----------------------------------------------------------------------#
 class PhotographySessionSerializer(serializers.ModelSerializer):
+    client_details = UserSerializer(source="client.user", read_only=True)
+    period_details = PeriodSerializer(source="periods", many=True, read_only=True)
     class Meta:
-        model = Period
-        fields = ["id", "client", "photography_set", "periods", "equipments", "furnitures", "created_at", "updated_at", "medias", "status"]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        model = PhotographySession
+        fields = ["id", "client", "client_details", "photography_set", "periods", "period_details", "equipments", "furnitures", "medias", "status", "created_at", "updated_at"]
+        read_only_fields = ["id", "client_details", "period_details", "created_at", "updated_at"]

@@ -216,9 +216,7 @@ class PhotographySession(models.Model):
 
     def __str__(self):
         return f"Session: {self.client.user.username} - {self.photography_set.name}"
-
-
-        
+       
 
 
 
@@ -281,6 +279,8 @@ class Cart(models.Model):
     def mark_as_paid(self):
         self.status = 'paid'
         self.save()
+
+
 
 
 

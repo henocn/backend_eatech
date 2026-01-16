@@ -218,6 +218,70 @@ class PhotographySession(models.Model):
         return f"Session: {self.client.user.username} - {self.photography_set.name}"
 
 
+        
+
+
+
+
+
+#----------------------------------------------------------------------#
+#                   Modèle de gestion du panier                        #
+#----------------------------------------------------------------------#
+class Cart(models.Model):
+    STATUS_CHOICES = [
+        ('active', 'Actif'),
+        ('paid', 'Payé'),
+        ('abandoned', 'Abandonné'),
+        ('expired', 'Expiré'),
+    ]
+
+    client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='carts')
+    photography_sessions = models.ManyToManyField(PhotographySession, related_name='carts', blank=True)
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='active')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        verbose_name = 'Panier'
+        verbose_name_plural = 'Paniers'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Panier de {self.client.user.username} - {self.status}"
+
+    def add_session(self, session):
+        if session.status == 'pending':
+            self.photography_sessions.add(session)
+            self.save()
+            return True
+        return False
+
+    def remove_session(self, session):
+        self.photography_sessions.remove(session)
+        self.save()
+
+    def get_total_price(self):
+        total = 0
+        for session in self.photography_sessions.all():
+            hours = 0
+            for period in session.periods.all():
+                duration = period.end_time.hour - period.start_time.hour
+                hours += duration
+            total += hours * session.photography_set.hour_price
+        return total
+
+    def get_session_count(self):
+        return self.photography_sessions.count()
+
+    def clear_cart(self):
+        self.photography_sessions.clear()
+        self.save()
+
+    def mark_as_paid(self):
+        self.status = 'paid'
+        self.save()
+
 
 
 
@@ -225,18 +289,22 @@ class PhotographySession(models.Model):
 #               Modèle de gestion des paiements                        #
 #----------------------------------------------------------------------#
 class Payment(models.Model):
+    """
+    Modèle représentant un paiement effectué sur un panier.
+    Le paiement porte sur l'ensemble des sessions du panier.
+    """
     PAYMENT_METHOD_CHOICES = [
         ('cash', 'Espèces'),
         ('mobile', 'Mobile Money'),
     ]
-    
+
     STATUS_CHOICES = [
         ('pending', 'En attente'),
         ('completed', 'Complété'),
         ('failed', 'Échoué'),
     ]
-    
-    photography_session = models.ForeignKey(PhotographySession, on_delete=models.CASCADE, related_name='payments')
+
+    cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     payment_date = models.DateField(blank=True, null=True)
     payment_method = models.CharField(max_length=50, choices=PAYMENT_METHOD_CHOICES)

@@ -226,16 +226,8 @@ class PhotographySession(models.Model):
 #                   Modèle de gestion du panier                        #
 #----------------------------------------------------------------------#
 class Cart(models.Model):
-    STATUS_CHOICES = [
-        ('active', 'Actif'),
-        ('paid', 'Payé'),
-        ('abandoned', 'Abandonné'),
-        ('expired', 'Expiré'),
-    ]
-
     client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='carts')
     photography_sessions = models.ManyToManyField(PhotographySession, related_name='carts', blank=True)
-    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='active')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     expires_at = models.DateTimeField(blank=True, null=True)
@@ -246,7 +238,7 @@ class Cart(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Panier de {self.client.user.username} - {self.status}"
+        return f"Panier de {self.client.user.username}"
 
     def add_session(self, session):
         if session.status == 'pending':
@@ -276,10 +268,6 @@ class Cart(models.Model):
         self.photography_sessions.clear()
         self.save()
 
-    def mark_as_paid(self):
-        self.status = 'paid'
-        self.save()
-
 
 
 
@@ -289,10 +277,6 @@ class Cart(models.Model):
 #               Modèle de gestion des paiements                        #
 #----------------------------------------------------------------------#
 class Payment(models.Model):
-    """
-    Modèle représentant un paiement effectué sur un panier.
-    Le paiement porte sur l'ensemble des sessions du panier.
-    """
     PAYMENT_METHOD_CHOICES = [
         ('cash', 'Espèces'),
         ('mobile', 'Mobile Money'),
@@ -305,17 +289,29 @@ class Payment(models.Model):
     ]
 
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='payments')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    amount = models.IntegerField(blank=True, null=True)
     payment_date = models.DateField(blank=True, null=True)
     payment_method = models.CharField(max_length=50, choices=PAYMENT_METHOD_CHOICES)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
-    
+
+
     class Meta:
         verbose_name = 'Paiement'
         verbose_name_plural = 'Paiements'
 
+    def calculate_amount(self):
+        return self.cart.get_total_price()
+
+    def recalculate_amount(self):
+        self.amount = self.calculate_amount()
+        self.save(update_fields=['amount'])
+
+    def save(self, *args, **kwargs):
+        if not self.amount or self.amount == 0:
+            self.amount = self.calculate_amount()
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"Payment #{self.id} - {self.amount}€ ({self.status})"
+        return f"Payment #{self.id} - {self.amount}F ({self.status})"

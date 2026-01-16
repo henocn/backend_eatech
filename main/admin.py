@@ -63,8 +63,8 @@ class PhotographySessionAdmin(admin.ModelAdmin):
 
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
-    list_display = ('id', 'client', 'status', 'get_session_count', 'get_total_price', 'created_at')
-    list_filter = ('status', 'created_at')
+    list_display = ('id', 'client', 'get_session_count', 'get_total_price', 'created_at')
+    list_filter = ('created_at',)
     search_fields = ('client__user__username',)
 
 

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from main.models import DefaultWeeklyAvailability, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, SpecialAvailability, Studio
+from main.models import Cart, DefaultWeeklyAvailability, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, SpecialAvailability, Studio
 from users.serializers import UserSerializer
 
 
@@ -120,3 +120,40 @@ class PhotographySessionSerializer(serializers.ModelSerializer):
         model = PhotographySession
         fields = ["id", "client", "client_details", "photography_set", "periods", "period_details", "equipments", "furnitures", "medias", "status", "created_at", "updated_at"]
         read_only_fields = ["id", "client_details", "period_details", "created_at", "updated_at"]
+
+
+
+
+#----------------------------------------------------------------------#
+#             Serializers pour la gestion du panier                    #
+#----------------------------------------------------------------------#
+class CartSerializer(serializers.ModelSerializer):
+    client_details = UserSerializer(source="client.user", read_only=True)
+    session_details = PhotographySessionSerializer(source="photography_sessions", many=True, read_only=True)
+    total_price = serializers.SerializerMethodField()
+    session_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Cart
+        fields = ["id", "client", "client_details", "photography_sessions", "session_details", "total_price", "session_count", "created_at", "updated_at"]
+        read_only_fields = ["id", "client_details", "session_details", "total_price", "session_count", "created_at", "updated_at"]
+
+    def get_total_price(self, obj):
+        return obj.get_total_price()
+
+    def get_session_count(self, obj):
+        return obj.get_session_count()
+
+
+
+
+#----------------------------------------------------------------------#
+#             Serializers pour la gestion des paiements                #
+#----------------------------------------------------------------------#
+class PaymentSerializer(serializers.ModelSerializer):
+    cart_details = CartSerializer(source="cart", read_only=True)
+
+    class Meta:
+        model = Payment
+        fields = ["id", "cart", "cart_details", "amount", "payment_date", "payment_method", "status", "created_at", "updated_at"]
+        read_only_fields = ["id", "cart_details", "created_at", "updated_at"]

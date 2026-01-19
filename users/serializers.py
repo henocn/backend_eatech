@@ -29,6 +29,19 @@ class UserSerializer(serializers.ModelSerializer):
         return 'anonymous'
 
 
+class ClientSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(source='user.id', read_only=True)
+    username = serializers.CharField(source='user.username', read_only=True)
+    email = serializers.CharField(source='user.email', read_only=True)
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
+
+    class Meta:
+        model = Client
+        fields = ('id', 'user_id', 'username', 'email', 'first_name', 'last_name', 'phone', 'address', 'created_at', 'updated_at')
+        read_only_fields = ('id', 'user_id', 'created_at', 'updated_at')
+
+
 
 #----------------------------------------------------------------------#
 #          Serializers pour l'enregistrement des utilisateurs          #

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from main.models import Cart, DefaultWeeklyAvailability, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, SpecialAvailability, Studio
-from users.serializers import UserSerializer
+from users.serializers import ClientSerializer, UserSerializer
 
 
 
@@ -114,7 +114,7 @@ class PeriodSerializer(serializers.ModelSerializer):
 #             Serializers pour la gestion sessions photo               #
 #----------------------------------------------------------------------#
 class PhotographySessionSerializer(serializers.ModelSerializer):
-    client_details = UserSerializer(source="client.user", read_only=True)
+    client_details = ClientSerializer(source="client", read_only=True)
     period_details = PeriodSerializer(source="periods", many=True, read_only=True)
     class Meta:
         model = PhotographySession
@@ -128,7 +128,7 @@ class PhotographySessionSerializer(serializers.ModelSerializer):
 #             Serializers pour la gestion du panier                    #
 #----------------------------------------------------------------------#
 class CartSerializer(serializers.ModelSerializer):
-    client_details = UserSerializer(source="client.user", read_only=True)
+    client_details = ClientSerializer(source="client", read_only=True)
     session_details = PhotographySessionSerializer(source="photography_sessions", many=True, read_only=True)
     total_price = serializers.SerializerMethodField()
     session_count = serializers.SerializerMethodField()

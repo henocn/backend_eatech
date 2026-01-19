@@ -109,9 +109,9 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = PhotographySession.objects.all()
-        client_id = self.request.query_params.get('client', None)
-        if client_id is not None:
-            queryset = queryset.filter(client_id=client_id)
+        user_id = self.request.query_params.get('user', None)
+        if user_id is not None:
+            queryset = queryset.filter(client__user_id=user_id)
         return queryset
 
 
@@ -126,9 +126,9 @@ class CartViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Cart.objects.all()
-        client_id = self.request.query_params.get('client', None)
-        if client_id is not None:
-            queryset = queryset.filter(client_id=client_id)
+        user_id = self.request.query_params.get('user', None)
+        if user_id is not None:
+            queryset = queryset.filter(client__user_id=user_id)
         return queryset
 
     @action(detail=True, methods=['post'])
@@ -178,9 +178,9 @@ class PaymentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Payment.objects.all()
-        client_id = self.request.query_params.get('client', None)
-        if client_id is not None:
-            queryset = queryset.filter(cart__client_id=client_id)
+        user_id = self.request.query_params.get('user', None)
+        if user_id is not None:
+            queryset = queryset.filter(cart__client__user_id=user_id)
         return queryset
 
     @action(detail=True, methods=['post'])

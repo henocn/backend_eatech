@@ -107,6 +107,13 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
     queryset = PhotographySession.objects.all()
     serializer_class = PhotographySessionSerializer
 
+    def get_queryset(self):
+        queryset = PhotographySession.objects.all()
+        client_id = self.request.query_params.get('client', None)
+        if client_id is not None:
+            queryset = queryset.filter(client_id=client_id)
+        return queryset
+
 
 
 
@@ -116,6 +123,13 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
 class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
+
+    def get_queryset(self):
+        queryset = Cart.objects.all()
+        client_id = self.request.query_params.get('client', None)
+        if client_id is not None:
+            queryset = queryset.filter(client_id=client_id)
+        return queryset
 
     @action(detail=True, methods=['post'])
     def add_session(self, request, pk=None):
@@ -161,6 +175,13 @@ class CartViewSet(viewsets.ModelViewSet):
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
+
+    def get_queryset(self):
+        queryset = Payment.objects.all()
+        client_id = self.request.query_params.get('client', None)
+        if client_id is not None:
+            queryset = queryset.filter(cart__client_id=client_id)
+        return queryset
 
     @action(detail=True, methods=['post'])
     def process_payment(self, request, pk=None):

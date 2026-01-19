@@ -2,8 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Studio, Furniture, Equipment, Media, PhotographySet,
-    DefaultWeeklyAvailability, SpecialAvailability, Period,
-    PhotographySession, Cart, Payment
+    Period, PhotographySession, Cart, Payment
 )
 
 
@@ -35,18 +34,6 @@ class MediaAdmin(admin.ModelAdmin):
 class PhotographySetAdmin(admin.ModelAdmin):
     list_display = ('name', 'studio', 'hour_price', 'max_persons')
     search_fields = ('name', 'studio__name')
-
-
-@admin.register(DefaultWeeklyAvailability)
-class DefaultWeeklyAvailabilityAdmin(admin.ModelAdmin):
-    list_display = ('studio', 'day', 'start_hour', 'end_hour')
-    list_filter = ('studio', 'day')
-
-
-@admin.register(SpecialAvailability)
-class SpecialAvailabilityAdmin(admin.ModelAdmin):
-    list_display = ('studio', 'date', 'start_time', 'end_time', 'available')
-    list_filter = ('studio', 'available')
 
 
 @admin.register(Period)

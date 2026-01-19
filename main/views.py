@@ -4,8 +4,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import Cart, DefaultWeeklyAvailability, Media, Payment, PhotographySession, Studio, PhotographySet, Period
-from main.serializers import CartSerializer, DefaultWeeklyAvailabilitySerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
+from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet, Period
+from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
 
 
 
@@ -35,22 +35,6 @@ class StudioViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
     
-    
-    @action(detail=True, methods=["get", "post"])
-    def availability(self, request, pk=None):
-        studio = self.get_object()
-
-        if request.method == "GET":
-            qs = DefaultWeeklyAvailability.objects.filter(studio=studio)
-            serializer = DefaultWeeklyAvailabilitySerializer(qs, many=True)
-            return Response(serializer.data)
-
-        if request.method == "POST":
-            serializer = DefaultWeeklyAvailabilitySerializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save(studio=studio)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-    
 
     @action(detail=True, methods=['get'])
     def decos(self, request, pk=None):
@@ -77,16 +61,6 @@ class PhotographySetViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
     
     
-    
-    
-#----------------------------------------------------------------------#
-#   Vue pour la gestion des disponibilités hebdomadaires par défaut    #
-#----------------------------------------------------------------------#
-class DefaultWeeklyAvailabilityViewSet(viewsets.ModelViewSet):
-    queryset = DefaultWeeklyAvailability.objects.all()
-    serializer_class = DefaultWeeklyAvailabilitySerializer
-
-
 
 
 
@@ -200,4 +174,3 @@ class PaymentViewSet(viewsets.ModelViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({'error': 'Paiement déjà traité'}, status=status.HTTP_400_BAD_REQUEST)
-

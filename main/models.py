@@ -118,57 +118,6 @@ class PhotographySet(models.Model):
 
 
 
-#----------------------------------------------------------------------#
-#        Modèles de gestion des disponibilités du studio               #
-#----------------------------------------------------------------------#
-class DefaultWeeklyAvailability(models.Model):
-    DAY_CHOICES = [
-        (0, 'Lundi'),
-        (1, 'Mardi'),
-        (2, 'Mercredi'),
-        (3, 'Jeudi'),
-        (4, 'Vendredi'),
-        (5, 'Samedi'),
-        (6, 'Dimanche'),
-    ]
-    
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='default_availabilities')
-    day = models.IntegerField(choices=DAY_CHOICES)
-    start_hour = models.TimeField()
-    end_hour = models.TimeField()
-    
-    class Meta:
-        verbose_name = 'Disponibilité hebdomadaire'
-        verbose_name_plural = 'Disponibilités hebdomadaires'
-
-    def __str__(self):
-        return f"{self.studio.name} - {self.get_day_display()}"
-
-
-
-
-
-#----------------------------------------------------------------------#
-#          Modèle de disponibilité spéciale (exceptions)               #
-#----------------------------------------------------------------------#
-class SpecialAvailability(models.Model):
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='special_availabilities')
-    date = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    available = models.BooleanField(default=True)
-    reason = models.CharField(max_length=255, blank=True, null=True)
-    
-    class Meta:
-        verbose_name = 'Disponibilité spéciale'
-        verbose_name_plural = 'Disponibilités spéciales'
-
-    def __str__(self):
-        return f"{self.studio.name} - {self.date}"
-
-
-
-
 
 #----------------------------------------------------------------------#
 #        Modèles pour la gestion des sessions photographiques          #

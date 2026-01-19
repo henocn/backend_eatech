@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from main.models import Cart, DefaultWeeklyAvailability, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, SpecialAvailability, Studio
+from main.models import Cart, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, Studio
 from users.serializers import ClientSerializer, UserSerializer
 
 
@@ -86,18 +86,6 @@ class PhotographySetSerializerCust(serializers.ModelSerializer):
 
 
 
-
-#----------------------------------------------------------------------#
-#    Serializers pour la gestion des disponibilités par défaut         #
-#----------------------------------------------------------------------#
-class DefaultWeeklyAvailabilitySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DefaultWeeklyAvailability
-        fields = ["id", "studio", "day", "start_hour", "end_hour",]
-        read_only_fields = ["id", "studio"]
-        
-        
-        
 #----------------------------------------------------------------------#
 #   Serializers pour la gestion periods servant dans la reservation    #
 #----------------------------------------------------------------------#

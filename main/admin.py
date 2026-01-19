@@ -3,7 +3,7 @@ from django.contrib import admin
 from .models import (
     Studio, Furniture, Equipment, Media, PhotographySet,
     DefaultWeeklyAvailability, SpecialAvailability, Period,
-    PhotographySession, Payment
+    PhotographySession, Cart, Payment
 )
 
 
@@ -61,10 +61,15 @@ class PhotographySessionAdmin(admin.ModelAdmin):
     search_fields = ('client__user__username', 'photography_set__name')
 
 
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ('id', 'client', 'get_session_count', 'get_total_price', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('client__user__username',)
+
+
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'photography_session', 'amount', 'status', 'payment_method', 'payment_date')
+    list_display = ('id', 'cart', 'amount', 'status', 'payment_method', 'payment_date')
     list_filter = ('status', 'payment_method')
-from django.contrib import admin
-
-# Register your models here.
+    search_fields = ('cart__client__user__username',)

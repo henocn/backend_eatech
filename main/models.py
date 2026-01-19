@@ -216,6 +216,58 @@ class PhotographySession(models.Model):
 
     def __str__(self):
         return f"Session: {self.client.user.username} - {self.photography_set.name}"
+       
+
+
+
+
+
+#----------------------------------------------------------------------#
+#                   Modèle de gestion du panier                        #
+#----------------------------------------------------------------------#
+class Cart(models.Model):
+    client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='carts')
+    photography_sessions = models.ManyToManyField(PhotographySession, related_name='carts', blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        verbose_name = 'Panier'
+        verbose_name_plural = 'Paniers'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Panier de {self.client.user.username}"
+
+    def add_session(self, session):
+        if session.status == 'pending':
+            self.photography_sessions.add(session)
+            self.save()
+            return True
+        return False
+
+    def remove_session(self, session):
+        self.photography_sessions.remove(session)
+        self.save()
+
+    def get_total_price(self):
+        total = 0
+        for session in self.photography_sessions.all():
+            hours = 0
+            for period in session.periods.all():
+                duration = period.end_time.hour - period.start_time.hour
+                hours += duration
+            total += hours * session.photography_set.hour_price
+        return total
+
+    def get_session_count(self):
+        return self.photography_sessions.count()
+
+    def clear_cart(self):
+        self.photography_sessions.clear()
+        self.save()
+
 
 
 
@@ -229,25 +281,37 @@ class Payment(models.Model):
         ('cash', 'Espèces'),
         ('mobile', 'Mobile Money'),
     ]
-    
+
     STATUS_CHOICES = [
         ('pending', 'En attente'),
         ('completed', 'Complété'),
         ('failed', 'Échoué'),
     ]
-    
-    photography_session = models.ForeignKey(PhotographySession, on_delete=models.CASCADE, related_name='payments')
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+    cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='payments')
+    amount = models.IntegerField(blank=True, null=True)
     payment_date = models.DateField(blank=True, null=True)
     payment_method = models.CharField(max_length=50, choices=PAYMENT_METHOD_CHOICES)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
-    
+
+
     class Meta:
         verbose_name = 'Paiement'
         verbose_name_plural = 'Paiements'
 
+    def calculate_amount(self):
+        return self.cart.get_total_price()
+
+    def recalculate_amount(self):
+        self.amount = self.calculate_amount()
+        self.save(update_fields=['amount'])
+
+    def save(self, *args, **kwargs):
+        if not self.amount or self.amount == 0:
+            self.amount = self.calculate_amount()
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"Payment #{self.id} - {self.amount}€ ({self.status})"
+        return f"Payment #{self.id} - {self.amount}F ({self.status})"

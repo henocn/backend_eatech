@@ -4,8 +4,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import DefaultWeeklyAvailability, Media, PhotographySession, Studio, PhotographySet, Period
-from main.serializers import DefaultWeeklyAvailabilitySerializer, MediaSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
+from main.models import Cart, DefaultWeeklyAvailability, Media, Payment, PhotographySession, Studio, PhotographySet, Period
+from main.serializers import CartSerializer, DefaultWeeklyAvailabilitySerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
 
 
 
@@ -107,4 +107,76 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
     queryset = PhotographySession.objects.all()
     serializer_class = PhotographySessionSerializer
 
-    
+
+
+
+#----------------------------------------------------------------------#
+#                    Pour le crud des paniers                          #
+#----------------------------------------------------------------------#
+class CartViewSet(viewsets.ModelViewSet):
+    queryset = Cart.objects.all()
+    serializer_class = CartSerializer
+
+    @action(detail=True, methods=['post'])
+    def add_session(self, request, pk=None):
+        cart = self.get_object()
+        session_id = request.data.get('session_id')
+
+        try:
+            session = PhotographySession.objects.get(id=session_id)
+            if cart.add_session(session):
+                serializer = self.get_serializer(cart)
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            else:
+                return Response({'error': 'Impossible d\'ajouter la session'}, status=status.HTTP_400_BAD_REQUEST)
+        except PhotographySession.DoesNotExist:
+            return Response({'error': 'Session non trouvée'}, status=status.HTTP_404_NOT_FOUND)
+
+    @action(detail=True, methods=['post'])
+    def remove_session(self, request, pk=None):
+        cart = self.get_object()
+        session_id = request.data.get('session_id')
+
+        try:
+            session = PhotographySession.objects.get(id=session_id)
+            cart.remove_session(session)
+            serializer = self.get_serializer(cart)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except PhotographySession.DoesNotExist:
+            return Response({'error': 'Session non trouvée'}, status=status.HTTP_404_NOT_FOUND)
+
+    @action(detail=True, methods=['post'])
+    def clear_cart(self, request, pk=None):
+        cart = self.get_object()
+        cart.clear_cart()
+        serializer = self.get_serializer(cart)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+
+
+#----------------------------------------------------------------------#
+#                    Pour le crud des paiements                        #
+#----------------------------------------------------------------------#
+class PaymentViewSet(viewsets.ModelViewSet):
+    queryset = Payment.objects.all()
+    serializer_class = PaymentSerializer
+
+    @action(detail=True, methods=['post'])
+    def process_payment(self, request, pk=None):
+        payment = self.get_object()
+
+        if payment.status == 'pending':
+            payment.status = 'completed'
+            payment.payment_date = request.data.get('payment_date')
+            payment.save()
+
+            # Marquer le panier comme payé
+            payment.cart.status = 'paid'
+            payment.cart.save()
+
+            serializer = self.get_serializer(payment)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        else:
+            return Response({'error': 'Paiement déjà traité'}, status=status.HTTP_400_BAD_REQUEST)
+

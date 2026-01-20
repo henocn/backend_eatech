@@ -118,26 +118,6 @@ class PhotographySet(models.Model):
 
 
 
-
-#----------------------------------------------------------------------#
-#        Modèles pour la gestion des sessions photographiques          #
-#----------------------------------------------------------------------#
-class Period(models.Model):
-    day = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    
-    class Meta:
-        verbose_name = 'Période'
-        verbose_name_plural = 'Périodes'
-
-    def __str__(self):
-        return f"{self.day} ({self.start_time} - {self.end_time})"
-
-
-
-
-
 #----------------------------------------------------------------------#
 #        Modèles pour la gestion des sessions photographiques          #
 #----------------------------------------------------------------------#
@@ -151,7 +131,9 @@ class PhotographySession(models.Model):
     
     client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='photography_sessions')
     photography_set = models.ForeignKey(PhotographySet, on_delete=models.CASCADE, related_name='sessions')
-    periods = models.ManyToManyField(Period, related_name='sessions')
+    day = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
     equipments = models.ManyToManyField(Equipment, blank=True)
     furnitures = models.ManyToManyField(Furniture, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -201,14 +183,8 @@ class Cart(models.Model):
         self.save()
 
     def get_total_price(self):
-        total = 0
-        for session in self.photography_sessions.all():
-            hours = 0
-            for period in session.periods.all():
-                duration = period.end_time.hour - period.start_time.hour
-                hours += duration
-            total += hours * session.photography_set.hour_price
-        return total
+        # TODO: Calculer le prix total basé sur les sessions dans le panier
+        return 1
 
     def get_session_count(self):
         return self.photography_sessions.count()

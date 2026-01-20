@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from main.models import Cart, Equipment, Furniture, Media, Payment, Period, PhotographySession, PhotographySet, Studio
+from main.models import Cart, Equipment, Furniture, Media, Payment, PhotographySession, PhotographySet, Studio
 from users.serializers import ClientSerializer, UserSerializer
 
 
@@ -83,17 +83,6 @@ class PhotographySetSerializerCust(serializers.ModelSerializer):
         model = PhotographySet
         read_only_fields = ["pub_medias_details"]
         fields = ["id", "name", "studio", "short_description", "full_description", "max_persons", "hour_price", "created_at", "updated_at", "pub_medias", "pub_medias_details"]
-
-
-
-#----------------------------------------------------------------------#
-#   Serializers pour la gestion periods servant dans la reservation    #
-#----------------------------------------------------------------------#
-class PeriodSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Period
-        fields = ["id", "day", "start_time", "end_time"]
-        
         
         
         
@@ -103,11 +92,10 @@ class PeriodSerializer(serializers.ModelSerializer):
 #----------------------------------------------------------------------#
 class PhotographySessionSerializer(serializers.ModelSerializer):
     client_details = ClientSerializer(source="client", read_only=True)
-    period_details = PeriodSerializer(source="periods", many=True, read_only=True)
     class Meta:
         model = PhotographySession
-        fields = ["id", "client", "client_details", "photography_set", "periods", "period_details", "equipments", "furnitures", "medias", "status", "created_at", "updated_at"]
-        read_only_fields = ["id", "client_details", "period_details", "created_at", "updated_at"]
+        fields = ["id", "client", "client_details", "photography_set", "equipments", "furnitures", "medias", "status", "created_at", "updated_at"]
+        read_only_fields = ["id", "client_details", "created_at", "updated_at"]
 
 
 

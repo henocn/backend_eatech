@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Studio, Furniture, Equipment, Media, PhotographySet,
-    Period, PhotographySession, Cart, Payment
+    PhotographySession, Cart, Payment
 )
 
 
@@ -34,11 +34,6 @@ class MediaAdmin(admin.ModelAdmin):
 class PhotographySetAdmin(admin.ModelAdmin):
     list_display = ('name', 'studio', 'hour_price', 'max_persons')
     search_fields = ('name', 'studio__name')
-
-
-@admin.register(Period)
-class PeriodAdmin(admin.ModelAdmin):
-    list_display = ('day', 'start_time', 'end_time')
 
 
 @admin.register(PhotographySession)

@@ -4,8 +4,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet, Period
-from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
+from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
+from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
 
 
 
@@ -59,17 +59,6 @@ class PhotographySetViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
-    
-    
-
-
-
-#----------------------------------------------------------------------#
-#     POur le crud des periods servant à reserver une session          #
-#----------------------------------------------------------------------#
-class PeriodViewSet(viewsets.ModelViewSet):
-    queryset = Period.objects.all()
-    serializer_class = PeriodSerializer
     
     
     

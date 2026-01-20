@@ -1,5 +1,7 @@
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 User = get_user_model()
 
@@ -241,3 +243,16 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment #{self.id} - {self.amount}F ({self.status})"
+
+
+
+
+#----------------------------------------------------------------------#
+#                   Signaux pour automatisation                        #
+#----------------------------------------------------------------------#
+@receiver(post_save, sender=PhotographySession)
+def attach_session_to_cart(sender, instance, created, **kwargs):
+    if created:
+        client = instance.client
+        cart, _ = Cart.objects.get_or_create(client=client, expires_at__isnull=True)
+        cart.add_session(instance)

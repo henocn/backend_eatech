@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from django.db import models
 from django.contrib.auth import get_user_model
 from django.db.models.signals import post_save
@@ -185,9 +186,11 @@ class Cart(models.Model):
         self.save()
 
     def get_total_price(self):
-        # TAGS TEST
-        # TODO: Calculer le prix total basé sur les sessions dans le panier
-        return 1
+        total = 0
+        for session in self.photography_sessions.all():
+            duration_hours = (datetime.combine(date.min, session.end_time) - datetime.combine(date.min, session.start_time)).seconds / 3600
+            total += session.photography_set.hour_price * duration_hours
+        return int(total)
 
     def get_session_count(self):
         return self.photography_sessions.count()

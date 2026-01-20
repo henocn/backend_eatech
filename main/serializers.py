@@ -94,7 +94,7 @@ class PhotographySessionSerializer(serializers.ModelSerializer):
     client_details = ClientSerializer(source="client", read_only=True)
     class Meta:
         model = PhotographySession
-        fields = ["id", "client", "client_details", "photography_set", "equipments", "furnitures", "medias", "status", "created_at", "updated_at"]
+        fields = ["id", "client", "client_details", "day", "start_time", "end_time", "photography_set", "equipments", "furnitures", "medias", "status", "created_at", "updated_at"]
         read_only_fields = ["id", "client_details", "created_at", "updated_at"]
 
 

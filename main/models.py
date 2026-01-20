@@ -183,6 +183,7 @@ class Cart(models.Model):
         self.save()
 
     def get_total_price(self):
+        # TAGS TEST
         # TODO: Calculer le prix total basé sur les sessions dans le panier
         return 1
 

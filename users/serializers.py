@@ -162,19 +162,25 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             }
         })
 
-        # account type and role
+        # account type, role, and profile id
         account_type = 'anonymous'
         role = None
+        client_id = None
+        internal_id = None
         try:
             if hasattr(user, 'client') and user.client is not None:
                 account_type = 'client'
+                client_id = user.client.id
             if hasattr(user, 'internal_user') and user.internal_user is not None:
                 account_type = 'internal'
                 role = user.internal_user.role
+                internal_id = user.internal_user.id
         except Exception:
             pass
 
         data['user']['account_type'] = account_type
         data['user']['role'] = role
+        data['user']['client_id'] = client_id
+        data['user']['internal_id'] = internal_id
 
         return data

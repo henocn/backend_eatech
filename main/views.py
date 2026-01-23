@@ -88,7 +88,6 @@ class CartViewSet(viewsets.ModelViewSet):
     serializer_class = CartSerializer
 
     def get_queryset(self):
-        # filter plutot les cart qui ont au moins une session
         # queryset = Cart.objects.all()
         queryset = Cart.objects.filter(photography_sessions__isnull=False).distinct()
         user_id = self.request.query_params.get('user', None)

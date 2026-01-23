@@ -166,4 +166,4 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "ngasamah@gmail.com"
 EMAIL_HOST_PASSWORD = "fzsx slqb spvw yiem"
 
-DEFAULT_FROM_EMAIL = "Suport GoldenStudio"
+DEFAULT_FROM_EMAIL = "ngasamah@gmail.com"

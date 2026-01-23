@@ -9,6 +9,7 @@ from rest_framework.decorators import action
 from rest_framework import viewsets, status
 from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
 from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
+from main.email_utils import get_cart_confirmation_email
 
 logger = logging.getLogger(__name__)
 
@@ -145,19 +146,8 @@ class CartViewSet(viewsets.ModelViewSet):
         user_email = client.user.email
         client_name = client.user.first_name or client.user.username
         
-        subject = "Votre panier a été confirmé - GoldenStudio"
-        message = f"""
-Bonjour {client_name},
-
-Votre panier a été confirmé avec succès ! 
-
-Vous pouvez maintenant retourner sur notre site pour valider le paiement et finaliser votre réservation.
-
-Merci de votre confiance !
-
-Cordialement,
-L'équipe GoldenStudio
-        """
+        # Récupérer le sujet et le message HTML formaté
+        subject, html_message = get_cart_confirmation_email(client_name, cart.id)
         
         email_status = 'success'
         email_error = None
@@ -166,9 +156,10 @@ L'équipe GoldenStudio
             logger.info(f"Tentative d'envoi d'email à {user_email} pour le panier {cart.id}")
             result = send_mail(
                 subject,
-                message,
+                "",  # Corps texte vide
                 settings.DEFAULT_FROM_EMAIL,
                 [user_email],
+                html_message=html_message,
                 fail_silently=False,
             )
             logger.info(f"Email envoyé avec succès au client {client_name} ({user_email}) - {result} message(s) envoyé(s)")

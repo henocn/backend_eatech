@@ -129,6 +129,13 @@ class CartViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(cart)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @action(detail=True, methods=['post'])
+    def confirm_cart(self, request, pk=None):
+        cart = self.get_object()
+        cart.photography_sessions.all().update(status='confirmed')
+        serializer = self.get_serializer(cart)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 
 

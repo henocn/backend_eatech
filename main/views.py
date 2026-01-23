@@ -1,11 +1,16 @@
 from urllib import request
 from django.shortcuts import render
+from django.core.mail import send_mail
+from django.conf import settings
+import logging
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
 from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
 from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -134,8 +139,53 @@ class CartViewSet(viewsets.ModelViewSet):
     def confirm_cart(self, request, pk=None):
         cart = self.get_object()
         cart.photography_sessions.all().update(status='confirmed')
+        
+        # Envoyer un email au client
+        client = cart.client
+        user_email = client.user.email
+        client_name = client.user.first_name or client.user.username
+        
+        subject = "Votre panier a été confirmé - GoldenStudio"
+        message = f"""
+Bonjour {client_name},
+
+Votre panier a été confirmé avec succès ! 
+
+Vous pouvez maintenant retourner sur notre site pour valider le paiement et finaliser votre réservation.
+
+Merci de votre confiance !
+
+Cordialement,
+L'équipe GoldenStudio
+        """
+        
+        email_status = 'success'
+        email_error = None
+        
+        try:
+            logger.info(f"Tentative d'envoi d'email à {user_email} pour le panier {cart.id}")
+            result = send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                [user_email],
+                fail_silently=False,
+            )
+            logger.info(f"Email envoyé avec succès au client {client_name} ({user_email}) - {result} message(s) envoyé(s)")
+            print(f"✅ Email envoyé avec succès à {user_email}")
+        except Exception as e:
+            email_status = 'failed'
+            email_error = str(e)
+            logger.error(f"Erreur lors de l'envoi de l'email à {user_email}: {email_error}")
+            print(f"❌ Erreur lors de l'envoi de l'email: {email_error}")
+        
         serializer = self.get_serializer(cart)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        response_data = serializer.data
+        response_data['email_status'] = email_status
+        if email_error:
+            response_data['email_error'] = email_error
+        
+        return Response(response_data, status=status.HTTP_200_OK)
 
 
 

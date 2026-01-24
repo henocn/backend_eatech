@@ -1,11 +1,17 @@
 from urllib import request
 from django.shortcuts import render
+from django.core.mail import send_mail
+from django.conf import settings
+import logging
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
-from main.models import Cart, DefaultWeeklyAvailability, Media, Payment, PhotographySession, Studio, PhotographySet, Period
-from main.serializers import CartSerializer, DefaultWeeklyAvailabilitySerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PeriodSerializer, PhotographySessionSerializer
+from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
+from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
+from main.email_utils import get_cart_confirmation_email
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -34,22 +40,6 @@ class StudioViewSet(viewsets.ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
-    
-    
-    @action(detail=True, methods=["get", "post"])
-    def availability(self, request, pk=None):
-        studio = self.get_object()
-
-        if request.method == "GET":
-            qs = DefaultWeeklyAvailability.objects.filter(studio=studio)
-            serializer = DefaultWeeklyAvailabilitySerializer(qs, many=True)
-            return Response(serializer.data)
-
-        if request.method == "POST":
-            serializer = DefaultWeeklyAvailabilitySerializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save(studio=studio)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
     
 
     @action(detail=True, methods=['get'])
@@ -80,32 +70,18 @@ class PhotographySetViewSet(viewsets.ModelViewSet):
     
     
 #----------------------------------------------------------------------#
-#   Vue pour la gestion des disponibilités hebdomadaires par défaut    #
-#----------------------------------------------------------------------#
-class DefaultWeeklyAvailabilityViewSet(viewsets.ModelViewSet):
-    queryset = DefaultWeeklyAvailability.objects.all()
-    serializer_class = DefaultWeeklyAvailabilitySerializer
-
-
-
-
-
-#----------------------------------------------------------------------#
-#     POur le crud des periods servant à reserver une session          #
-#----------------------------------------------------------------------#
-class PeriodViewSet(viewsets.ModelViewSet):
-    queryset = Period.objects.all()
-    serializer_class = PeriodSerializer
-    
-    
-    
-    
-#----------------------------------------------------------------------#
 #                    POur le crud des sessions photos                  #
 #----------------------------------------------------------------------#
 class PhotographySessionViewSet(viewsets.ModelViewSet):
     queryset = PhotographySession.objects.all()
     serializer_class = PhotographySessionSerializer
+
+    def get_queryset(self):
+        queryset = PhotographySession.objects.all()
+        user_id = self.request.query_params.get('user', None)
+        if user_id is not None:
+            queryset = queryset.filter(client__user_id=user_id)
+        return queryset
 
 
 
@@ -116,6 +92,14 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
 class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
+
+    def get_queryset(self):
+        # queryset = Cart.objects.all()
+        queryset = Cart.objects.filter(photography_sessions__isnull=False).distinct()
+        user_id = self.request.query_params.get('user', None)
+        if user_id is not None:
+            queryset = queryset.filter(client__user_id=user_id)
+        return queryset
 
     @action(detail=True, methods=['post'])
     def add_session(self, request, pk=None):
@@ -152,6 +136,48 @@ class CartViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(cart)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @action(detail=True, methods=['post'])
+    def confirm_cart(self, request, pk=None):
+        cart = self.get_object()
+        cart.photography_sessions.all().update(status='confirmed')
+        
+        # Envoyer un email au client
+        client = cart.client
+        user_email = client.user.email
+        client_name = client.user.first_name or client.user.username
+        
+        # Récupérer le sujet et le message HTML formaté
+        subject, html_message = get_cart_confirmation_email(client_name, cart.id)
+        
+        email_status = 'success'
+        email_error = None
+        
+        try:
+            logger.info(f"Tentative d'envoi d'email à {user_email} pour le panier {cart.id}")
+            result = send_mail(
+                subject,
+                "",  # Corps texte vide
+                settings.DEFAULT_FROM_EMAIL,
+                [user_email],
+                html_message=html_message,
+                fail_silently=False,
+            )
+            logger.info(f"Email envoyé avec succès au client {client_name} ({user_email}) - {result} message(s) envoyé(s)")
+            print(f"✅ Email envoyé avec succès à {user_email}")
+        except Exception as e:
+            email_status = 'failed'
+            email_error = str(e)
+            logger.error(f"Erreur lors de l'envoi de l'email à {user_email}: {email_error}")
+            print(f"❌ Erreur lors de l'envoi de l'email: {email_error}")
+        
+        serializer = self.get_serializer(cart)
+        response_data = serializer.data
+        response_data['email_status'] = email_status
+        if email_error:
+            response_data['email_error'] = email_error
+        
+        return Response(response_data, status=status.HTTP_200_OK)
+
 
 
 
@@ -161,6 +187,13 @@ class CartViewSet(viewsets.ModelViewSet):
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
+
+    def get_queryset(self):
+        queryset = Payment.objects.all()
+        user_id = self.request.query_params.get('user', None)
+        if user_id is not None:
+            queryset = queryset.filter(cart__client__user_id=user_id)
+        return queryset
 
     @action(detail=True, methods=['post'])
     def process_payment(self, request, pk=None):
@@ -179,4 +212,3 @@ class PaymentViewSet(viewsets.ModelViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({'error': 'Paiement déjà traité'}, status=status.HTTP_400_BAD_REQUEST)
-

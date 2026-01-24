@@ -1,5 +1,8 @@
+from datetime import date, datetime
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 User = get_user_model()
 
@@ -119,77 +122,6 @@ class PhotographySet(models.Model):
 
 
 #----------------------------------------------------------------------#
-#        Modèles de gestion des disponibilités du studio               #
-#----------------------------------------------------------------------#
-class DefaultWeeklyAvailability(models.Model):
-    DAY_CHOICES = [
-        (0, 'Lundi'),
-        (1, 'Mardi'),
-        (2, 'Mercredi'),
-        (3, 'Jeudi'),
-        (4, 'Vendredi'),
-        (5, 'Samedi'),
-        (6, 'Dimanche'),
-    ]
-    
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='default_availabilities')
-    day = models.IntegerField(choices=DAY_CHOICES)
-    start_hour = models.TimeField()
-    end_hour = models.TimeField()
-    
-    class Meta:
-        verbose_name = 'Disponibilité hebdomadaire'
-        verbose_name_plural = 'Disponibilités hebdomadaires'
-
-    def __str__(self):
-        return f"{self.studio.name} - {self.get_day_display()}"
-
-
-
-
-
-#----------------------------------------------------------------------#
-#          Modèle de disponibilité spéciale (exceptions)               #
-#----------------------------------------------------------------------#
-class SpecialAvailability(models.Model):
-    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name='special_availabilities')
-    date = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    available = models.BooleanField(default=True)
-    reason = models.CharField(max_length=255, blank=True, null=True)
-    
-    class Meta:
-        verbose_name = 'Disponibilité spéciale'
-        verbose_name_plural = 'Disponibilités spéciales'
-
-    def __str__(self):
-        return f"{self.studio.name} - {self.date}"
-
-
-
-
-
-#----------------------------------------------------------------------#
-#        Modèles pour la gestion des sessions photographiques          #
-#----------------------------------------------------------------------#
-class Period(models.Model):
-    day = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    
-    class Meta:
-        verbose_name = 'Période'
-        verbose_name_plural = 'Périodes'
-
-    def __str__(self):
-        return f"{self.day} ({self.start_time} - {self.end_time})"
-
-
-
-
-
-#----------------------------------------------------------------------#
 #        Modèles pour la gestion des sessions photographiques          #
 #----------------------------------------------------------------------#
 class PhotographySession(models.Model):
@@ -202,7 +134,9 @@ class PhotographySession(models.Model):
     
     client = models.ForeignKey('users.Client', on_delete=models.CASCADE, related_name='photography_sessions')
     photography_set = models.ForeignKey(PhotographySet, on_delete=models.CASCADE, related_name='sessions')
-    periods = models.ManyToManyField(Period, related_name='sessions')
+    day = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
     equipments = models.ManyToManyField(Equipment, blank=True)
     furnitures = models.ManyToManyField(Furniture, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -254,12 +188,9 @@ class Cart(models.Model):
     def get_total_price(self):
         total = 0
         for session in self.photography_sessions.all():
-            hours = 0
-            for period in session.periods.all():
-                duration = period.end_time.hour - period.start_time.hour
-                hours += duration
-            total += hours * session.photography_set.hour_price
-        return total
+            duration_hours = (datetime.combine(date.min, session.end_time) - datetime.combine(date.min, session.start_time)).seconds / 3600
+            total += session.photography_set.hour_price * duration_hours
+        return int(total)
 
     def get_session_count(self):
         return self.photography_sessions.count()
@@ -315,3 +246,16 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment #{self.id} - {self.amount}F ({self.status})"
+
+
+
+
+#----------------------------------------------------------------------#
+#                   Signaux pour automatisation                        #
+#----------------------------------------------------------------------#
+@receiver(post_save, sender=PhotographySession)
+def attach_session_to_cart(sender, instance, created, **kwargs):
+    if created:
+        client = instance.client
+        cart, _ = Cart.objects.get_or_create(client=client, expires_at__isnull=True)
+        cart.add_session(instance)

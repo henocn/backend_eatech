@@ -7,5 +7,4 @@ migrations/
 media/
 staticfiles/
 static/
-migrations/
 .env

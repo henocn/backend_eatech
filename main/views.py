@@ -3,7 +3,7 @@ from django.shortcuts import render
 from django.core.mail import send_mail
 from django.conf import settings
 import logging
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework import viewsets, status
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 class MediaViewSet(viewsets.ModelViewSet):
     queryset = Media.objects.all()
     serializer_class = MediaSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     
     
     
@@ -34,7 +34,7 @@ class MediaViewSet(viewsets.ModelViewSet):
 class StudioViewSet(viewsets.ModelViewSet):
     queryset = Studio.objects.all()
     serializer_class = StudioSerializer
-
+    permission_classes = [IsAuthenticated]
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -59,6 +59,7 @@ class StudioViewSet(viewsets.ModelViewSet):
 class PhotographySetViewSet(viewsets.ModelViewSet):
     queryset = PhotographySet.objects.all()
     serializer_class = PhotographySetSerializerCust
+    permission_classes = [IsAuthenticated]
 
 
     def retrieve(self, request, *args, **kwargs):
@@ -75,6 +76,7 @@ class PhotographySetViewSet(viewsets.ModelViewSet):
 class PhotographySessionViewSet(viewsets.ModelViewSet):
     queryset = PhotographySession.objects.all()
     serializer_class = PhotographySessionSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         queryset = PhotographySession.objects.all()
@@ -92,6 +94,7 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
 class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         # queryset = Cart.objects.all()
@@ -163,12 +166,12 @@ class CartViewSet(viewsets.ModelViewSet):
                 fail_silently=False,
             )
             logger.info(f"Email envoyé avec succès au client {client_name} ({user_email}) - {result} message(s) envoyé(s)")
-            print(f"✅ Email envoyé avec succès à {user_email}")
+            print(f"Email envoyé avec succès à {user_email}")
         except Exception as e:
             email_status = 'failed'
             email_error = str(e)
             logger.error(f"Erreur lors de l'envoi de l'email à {user_email}: {email_error}")
-            print(f"❌ Erreur lors de l'envoi de l'email: {email_error}")
+            print(f"Erreur lors de l'envoi de l'email: {email_error}")
         
         serializer = self.get_serializer(cart)
         response_data = serializer.data
@@ -187,6 +190,7 @@ class CartViewSet(viewsets.ModelViewSet):
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         queryset = Payment.objects.all()

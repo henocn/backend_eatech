@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 class MediaViewSet(viewsets.ModelViewSet):
     queryset = Media.objects.all()
     serializer_class = MediaSerializer
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
     
     
     
@@ -34,7 +34,7 @@ class MediaViewSet(viewsets.ModelViewSet):
 class StudioViewSet(viewsets.ModelViewSet):
     queryset = Studio.objects.all()
     serializer_class = StudioSerializer
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -59,7 +59,7 @@ class StudioViewSet(viewsets.ModelViewSet):
 class PhotographySetViewSet(viewsets.ModelViewSet):
     queryset = PhotographySet.objects.all()
     serializer_class = PhotographySetSerializerCust
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
 
 
     def retrieve(self, request, *args, **kwargs):
@@ -76,7 +76,7 @@ class PhotographySetViewSet(viewsets.ModelViewSet):
 class PhotographySessionViewSet(viewsets.ModelViewSet):
     queryset = PhotographySession.objects.all()
     serializer_class = PhotographySessionSerializer
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         queryset = PhotographySession.objects.all()
@@ -94,7 +94,7 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
 class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         # queryset = Cart.objects.all()
@@ -190,7 +190,7 @@ class CartViewSet(viewsets.ModelViewSet):
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
-    permission_classes = [IsAuthenticated]
+    # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         queryset = Payment.objects.all()

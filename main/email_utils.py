@@ -521,17 +521,11 @@ def get_password_reset_email(user_email, reset_code):
                         <div class="code-warning">Ce code expirera dans 15 minutes</div>
                     </div>
                     
-                    <div class="action-section">
-                        <a href="https://goldenstudio-eatech.cloud/reset-password?email={user_email}" class="cta-button">Réinitialiser mon Mot de Passe</a>
-                    </div>
+                    <div class="divider"></div>
                     
-                    <div class="steps">
-                        <div class="steps-title">Prochaines étapes</div>
-                        <div class="step">Accédez à la page de réinitialisation de mot de passe</div>
-                        <div class="step">Entrez le code à 6 chiffres ci-dessus</div>
-                        <div class="step">Entrez votre nouveau mot de passe</div>
-                        <div class="step">Connectez-vous avec vos nouvelles identifiants</div>
-                    </div>
+                    <p style="color: #333; font-size: 15px; line-height: 1.8; margin: 20px 0;">
+                        Nous vous remercions de faire confiance à GoldenStudio. Si vous avez besoin d'aide, notre équipe de support est à votre disposition.
+                    </p>
                     
                     <div class="security-warning">
                         <strong>Sécurité:</strong> Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez cet email et votre compte restera sécurisé. Ne partagez jamais votre code avec quiconque.

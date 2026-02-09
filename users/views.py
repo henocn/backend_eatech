@@ -210,12 +210,6 @@ class ResetPasswordView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        if len(new_password) < 8:
-            return Response(
-                {'error': 'Le mot de passe doit contenir au moins 8 caractères'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
         try:
             user = User.objects.get(email=email)
         except User.DoesNotExist:

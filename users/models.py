@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-
+from django.utils import timezone
+from datetime import timedelta
 
 
 #----------------------------------------------------------------------#
@@ -79,3 +80,32 @@ class Client(models.Model):
 
     def __str__(self):
         return f"Client: {self.user.username}"
+
+
+
+
+#----------------------------------------------------------------------#
+#          Modèle pour les codes de réinitialisation                  #
+#----------------------------------------------------------------------#
+class PasswordResetCode(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='password_reset_code')
+    code = models.CharField(max_length=6, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    
+    class Meta:
+        verbose_name = 'Code de réinitialisation'
+        verbose_name_plural = 'Codes de réinitialisation'
+    
+    def __str__(self):
+        return f"Reset Code for {self.user.username}"
+    
+    def is_valid(self):
+        """Vérifie si le code est valide (non expiré et non utilisé)"""
+        return not self.is_used and timezone.now() < self.expires_at
+    
+    def mark_as_used(self):
+        """Marque le code comme utilisé"""
+        self.is_used = True
+        self.save()

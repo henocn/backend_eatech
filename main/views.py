@@ -2,14 +2,17 @@ from urllib import request
 from django.shortcuts import render
 from django.core.mail import send_mail
 from django.conf import settings
+from django.db.models import Sum, Count, Q
 import logging
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.decorators import action
+from rest_framework.views import APIView
 from rest_framework import viewsets, status
 from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
 from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
 from main.email_utils import get_cart_confirmation_email
+from users.models import User, Client, InternalUser
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +25,7 @@ logger = logging.getLogger(__name__)
 class MediaViewSet(viewsets.ModelViewSet):
     queryset = Media.objects.all()
     serializer_class = MediaSerializer
-    permission_classes = [AllowAny]
+    # permission_classes = [IsAuthenticated]
     
     
     
@@ -34,7 +37,7 @@ class MediaViewSet(viewsets.ModelViewSet):
 class StudioViewSet(viewsets.ModelViewSet):
     queryset = Studio.objects.all()
     serializer_class = StudioSerializer
-
+    # permission_classes = [IsAuthenticated]
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -59,6 +62,7 @@ class StudioViewSet(viewsets.ModelViewSet):
 class PhotographySetViewSet(viewsets.ModelViewSet):
     queryset = PhotographySet.objects.all()
     serializer_class = PhotographySetSerializerCust
+    # permission_classes = [IsAuthenticated]
 
 
     def retrieve(self, request, *args, **kwargs):
@@ -75,6 +79,7 @@ class PhotographySetViewSet(viewsets.ModelViewSet):
 class PhotographySessionViewSet(viewsets.ModelViewSet):
     queryset = PhotographySession.objects.all()
     serializer_class = PhotographySessionSerializer
+    # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         queryset = PhotographySession.objects.all()
@@ -92,6 +97,7 @@ class PhotographySessionViewSet(viewsets.ModelViewSet):
 class CartViewSet(viewsets.ModelViewSet):
     queryset = Cart.objects.all()
     serializer_class = CartSerializer
+    # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         # queryset = Cart.objects.all()
@@ -163,12 +169,12 @@ class CartViewSet(viewsets.ModelViewSet):
                 fail_silently=False,
             )
             logger.info(f"Email envoyé avec succès au client {client_name} ({user_email}) - {result} message(s) envoyé(s)")
-            print(f"✅ Email envoyé avec succès à {user_email}")
+            print(f"Email envoyé avec succès à {user_email}")
         except Exception as e:
             email_status = 'failed'
             email_error = str(e)
             logger.error(f"Erreur lors de l'envoi de l'email à {user_email}: {email_error}")
-            print(f"❌ Erreur lors de l'envoi de l'email: {email_error}")
+            print(f"Erreur lors de l'envoi de l'email: {email_error}")
         
         serializer = self.get_serializer(cart)
         response_data = serializer.data
@@ -187,6 +193,7 @@ class CartViewSet(viewsets.ModelViewSet):
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
+    # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         queryset = Payment.objects.all()
@@ -204,7 +211,6 @@ class PaymentViewSet(viewsets.ModelViewSet):
             payment.payment_date = request.data.get('payment_date')
             payment.save()
 
-            # Marquer le panier comme payé
             payment.cart.status = 'paid'
             payment.cart.save()
 
@@ -212,3 +218,63 @@ class PaymentViewSet(viewsets.ModelViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({'error': 'Paiement déjà traité'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+class StatsView(APIView):
+    permission_classes = [AllowAny]
+    
+    def get(self, request):
+        users_total = User.objects.count()
+        clients_total = Client.objects.count()
+        internal_users_total = InternalUser.objects.count()
+        
+        sessions_total = PhotographySession.objects.count()
+        sessions_pending = PhotographySession.objects.filter(status='pending').count()
+        sessions_confirmed = PhotographySession.objects.filter(status='confirmed').count()
+        sessions_completed = PhotographySession.objects.filter(status='completed').count()
+        sessions_cancelled = PhotographySession.objects.filter(status='cancelled').count()
+        
+        carts_total = Cart.objects.count()
+        
+        payments_total = Payment.objects.count()
+        payments_pending = Payment.objects.filter(status='pending').count()
+        payments_completed = Payment.objects.filter(status='completed').count()
+        payments_failed = Payment.objects.filter(status='failed').count()
+        payments_revenue = Payment.objects.filter(status='completed').aggregate(total=Sum('amount'))['total'] or 0
+        
+        studios_total = Studio.objects.count()
+        decos_total = PhotographySet.objects.count()
+        medias_total = Media.objects.count()
+        
+        return Response({
+            'users': {
+                'total': users_total,
+                'clients': clients_total,
+                'internal': internal_users_total
+            },
+            'sessions': {
+                'total': sessions_total,
+                'pending': sessions_pending,
+                'confirmed': sessions_confirmed,
+                'completed': sessions_completed,
+                'cancelled': sessions_cancelled
+            },
+            'carts': {
+                'total': carts_total
+            },
+            'payments': {
+                'total': payments_total,
+                'pending': payments_pending,
+                'completed': payments_completed,
+                'failed': payments_failed,
+                'revenue': payments_revenue
+            },
+            'studio': {
+                'studios': studios_total,
+                'decos': decos_total,
+                'medias': medias_total
+            }
+        }, status=status.HTTP_200_OK)
+

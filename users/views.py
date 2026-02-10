@@ -192,14 +192,6 @@ class ResetPasswordView(APIView):
     permission_classes = [AllowAny]
     
     def post(self, request):
-        """
-        Réinitialise le mot de passe avec un code valide
-        
-        Paramètres:
-        - email: L'adresse email de l'utilisateur (requis)
-        - code: Le code à 6 chiffres (requis)
-        - new_password: Le nouveau mot de passe (requis)
-        """
         email = request.data.get('email')
         code = request.data.get('code')
         new_password = request.data.get('new_password')

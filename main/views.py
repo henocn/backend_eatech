@@ -2,14 +2,17 @@ from urllib import request
 from django.shortcuts import render
 from django.core.mail import send_mail
 from django.conf import settings
+from django.db.models import Sum, Count, Q
 import logging
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.decorators import action
+from rest_framework.views import APIView
 from rest_framework import viewsets, status
 from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
 from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
 from main.email_utils import get_cart_confirmation_email
+from users.models import User, Client, InternalUser
 
 logger = logging.getLogger(__name__)
 
@@ -208,7 +211,6 @@ class PaymentViewSet(viewsets.ModelViewSet):
             payment.payment_date = request.data.get('payment_date')
             payment.save()
 
-            # Marquer le panier comme payé
             payment.cart.status = 'paid'
             payment.cart.save()
 
@@ -216,3 +218,63 @@ class PaymentViewSet(viewsets.ModelViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({'error': 'Paiement déjà traité'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+class StatsView(APIView):
+    permission_classes = [AllowAny]
+    
+    def get(self, request):
+        users_total = User.objects.count()
+        clients_total = Client.objects.count()
+        internal_users_total = InternalUser.objects.count()
+        
+        sessions_total = PhotographySession.objects.count()
+        sessions_pending = PhotographySession.objects.filter(status='pending').count()
+        sessions_confirmed = PhotographySession.objects.filter(status='confirmed').count()
+        sessions_completed = PhotographySession.objects.filter(status='completed').count()
+        sessions_cancelled = PhotographySession.objects.filter(status='cancelled').count()
+        
+        carts_total = Cart.objects.count()
+        
+        payments_total = Payment.objects.count()
+        payments_pending = Payment.objects.filter(status='pending').count()
+        payments_completed = Payment.objects.filter(status='completed').count()
+        payments_failed = Payment.objects.filter(status='failed').count()
+        payments_revenue = Payment.objects.filter(status='completed').aggregate(total=Sum('amount'))['total'] or 0
+        
+        studios_total = Studio.objects.count()
+        decos_total = PhotographySet.objects.count()
+        medias_total = Media.objects.count()
+        
+        return Response({
+            'users': {
+                'total': users_total,
+                'clients': clients_total,
+                'internal': internal_users_total
+            },
+            'sessions': {
+                'total': sessions_total,
+                'pending': sessions_pending,
+                'confirmed': sessions_confirmed,
+                'completed': sessions_completed,
+                'cancelled': sessions_cancelled
+            },
+            'carts': {
+                'total': carts_total
+            },
+            'payments': {
+                'total': payments_total,
+                'pending': payments_pending,
+                'completed': payments_completed,
+                'failed': payments_failed,
+                'revenue': payments_revenue
+            },
+            'studio': {
+                'studios': studios_total,
+                'decos': decos_total,
+                'medias': medias_total
+            }
+        }, status=status.HTTP_200_OK)
+

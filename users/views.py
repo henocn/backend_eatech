@@ -246,3 +246,43 @@ class ResetPasswordView(APIView):
             {'message': 'Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.'},
             status=status.HTTP_200_OK
         )
+
+
+
+
+#----------------------------------------------------------------------#
+#     Vue pour le changement de mot de passe (utilisateur authentifié) #
+#----------------------------------------------------------------------#
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        user = request.user
+        old_password = request.data.get('old_password')
+        new_password = request.data.get('new_password')
+        
+        if not all([old_password, new_password]):
+            return Response(
+                {'error': 'L\'ancien mot de passe et le nouveau mot de passe sont obligatoires'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Vérifier que l'ancien mot de passe est correct
+        if not user.check_password(old_password):
+            return Response(
+                {'error': 'L\'ancien mot de passe est incorrect'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Vérifier que le nouveau mot de passe n'est pas le même que l'ancien
+        if user.check_password(new_password):
+            return Response(
+                {'error': 'Le nouveau mot de passe doit être différent de l\'ancien'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        user.set_password(new_password)
+        user.save()
+        
+        logger.info(f"Mot de passe changé pour {user.email}")
+        return Response({'message': 'Mot de passe changé avec succès'}, status=status.HTTP_200_OK)

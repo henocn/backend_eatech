@@ -138,24 +138,15 @@ class ForgotPasswordView(APIView):
         try:
             user = User.objects.get(email=email)
         except User.DoesNotExist:
-            # Pour des raisons de sécurité, on ne dit pas si l'email existe ou non
-            return Response(
-                {'message': 'Si cet email existe dans notre système, vous recevrez un code de réinitialisation.'},
-                status=status.HTTP_200_OK
-            )
+            return Response({'message': 'Si cet email existe dans notre système, vous recevrez un code de réinitialisation.'}, status=status.HTTP_200_OK)
         
         # Générer un code à 6 chiffres
         reset_code = str(random.randint(100000, 999999))
-        
-        # Supprimer les anciens codes pour cet utilisateur
         PasswordResetCode.objects.filter(user=user).delete()
         
         # Créer un nouveau code valide 15 minutes
         expires_at = timezone.now() + timedelta(minutes=15)
-        password_reset = PasswordResetCode.objects.create(
-            user=user,
-            code=reset_code,
-            expires_at=expires_at
+        password_reset = PasswordResetCode.objects.create(user=user, code=reset_code, expires_at=expires_at
         )
         
         # Envoyer l'email
@@ -163,7 +154,7 @@ class ForgotPasswordView(APIView):
             subject, html_message = get_password_reset_email(user.email, reset_code)
             send_mail(
                 subject,
-                "",  # Corps texte vide
+                "",
                 settings.DEFAULT_FROM_EMAIL,
                 [user.email],
                 html_message=html_message,

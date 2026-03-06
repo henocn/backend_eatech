@@ -10,7 +10,17 @@ from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework import viewsets, status
 from main.models import Cart, Media, Payment, PhotographySession, Studio, PhotographySet
-from main.serializers import CartSerializer, MediaSerializer, PaymentSerializer, StudioSerializer, PhotographySetSerializer, PhotographySetSerializerCust, PhotographySessionSerializer
+from main.serializers import (
+    CartSerializer,
+    MediaSerializer,
+    PaymentSerializer,
+    StudioSerializer,
+    PhotographySetSerializer,
+    PhotographySetSerializerCust,
+    PhotographySetListSerializer,
+    PhotographySetDetailSerializer,
+    PhotographySessionSerializer,
+)
 from main.email_utils import get_cart_confirmation_email
 from users.models import User, Client, InternalUser
 
@@ -62,8 +72,18 @@ class StudioViewSet(viewsets.ModelViewSet):
 class PhotographySetViewSet(viewsets.ModelViewSet):
     queryset = PhotographySet.objects.all()
     serializer_class = PhotographySetSerializerCust
-    # permission_classes = [IsAuthenticated]
 
+    def get_serializer_class(self):
+        if self.action == "list":
+            return PhotographySetListSerializer
+        if self.action == "retrieve":
+            return PhotographySetDetailSerializer
+        return PhotographySetSerializerCust
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            return [AllowAny()]
+        return [IsAuthenticated()]
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()

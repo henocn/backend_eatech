@@ -76,6 +76,56 @@ class PhotographySetSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class PhotographySetListSerializer(serializers.ModelSerializer):
+    """Liste légère pour affichage public (accueil, sans auth)."""
+    studio_id = serializers.IntegerField(source="studio.id", read_only=True)
+    studio_name = serializers.CharField(source="studio.name", read_only=True)
+    studio_info = serializers.SerializerMethodField()
+    cover_image_url = serializers.SerializerMethodField()
+    pub_medias_details = MediaSerializer(source="pub_medias", many=True, read_only=True)
+
+    class Meta:
+        model = PhotographySet
+        fields = [
+            "id", "name", "short_description", "hour_price", "max_persons",
+            "studio_id", "studio_name", "studio_info", "cover_image_url", "pub_medias_details"
+        ]
+
+    def get_studio_info(self, obj):
+        if not obj.studio:
+            return None
+        return {"id": obj.studio.id, "name": obj.studio.name}
+
+    def get_cover_image_url(self, obj):
+        first = obj.pub_medias.first()
+        if not first or not first.file:
+            return None
+        request = self.context.get("request")
+        if request:
+            return request.build_absolute_uri(first.file.url)
+        return first.file.url
+
+
+class PhotographySetDetailSerializer(serializers.ModelSerializer):
+    """Détail complet avec studio pour la modal 'En savoir plus'."""
+    pub_medias_details = MediaSerializer(source="pub_medias", many=True, read_only=True)
+    studio_details = StudioSerializer(source="studio", read_only=True)
+    studio_info = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PhotographySet
+        fields = [
+            "id", "name", "studio", "short_description", "full_description",
+            "max_persons", "hour_price", "created_at", "updated_at",
+            "pub_medias", "pub_medias_details", "studio_details", "studio_info"
+        ]
+
+    def get_studio_info(self, obj):
+        if not obj.studio:
+            return None
+        return {"id": obj.studio.id, "name": obj.studio.name}
+
+
 class PhotographySetSerializerCust(serializers.ModelSerializer):
     pub_medias_details = MediaSerializer(source="pub_medias", many=True, read_only=True)
 
